@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080">
+<title>Claude Now Builds Your Phone Widgets (reel storyboard)</title>
+<!--
+  1080x1920 vertical reel. Every animation is a pure function of time t (seconds):
+  window.setTime(t) draws the frame for t. render.mjs calls it once per frame.
+  Open with ?t=12 to freeze at 12 s, or with no query to play in a loop.
+  Scene timing: <section class="scene" data-start data-end>. Element timing (seconds after
+  its scene starts): data-in, optional data-out, data-a = up | pop | left | fade.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #F6F4EF; }
+  body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #16161D;
+         -webkit-font-smoothing: antialiased; }
+  .emoji { font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #F6F4EF; }
+
+  /* soft background shapes */
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); }
+  #b1 { width: 760px; height: 760px; background: #C7D2FE; opacity: .55; left: -260px; top: -160px; }
+  #b2 { width: 680px; height: 680px; background: #FBCFE8; opacity: .45; right: -240px; bottom: 120px; }
+
+  /* persistent chrome */
+  #progress { position: absolute; left: 0; top: 0; height: 12px; width: 0; background: #4F46E5; z-index: 10; }
+  #brand { position: absolute; top: 236px; left: 50%; transform: translateX(-50%); z-index: 10;
+           display: flex; align-items: center; gap: 14px; padding: 14px 30px; border-radius: 999px;
+           background: #16161D; color: #fff; font-weight: 700; font-size: 30px; letter-spacing: .06em; white-space: nowrap; }
+  #brand .dot { width: 14px; height: 14px; border-radius: 50%; background: #A5B4FC; }
+  #brand .site { color: #A5B4FC; font-weight: 600; letter-spacing: .02em; }
+
+  .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+           justify-content: center; padding: 330px 90px 360px; visibility: hidden; }
+  [data-in] { opacity: 0; will-change: transform, opacity; }
+
+  .h1 { font-family: 'Inter Display', 'Inter', sans-serif; font-weight: 800; font-size: 100px; line-height: 1.04;
+        letter-spacing: -0.025em; text-align: center; }
+  .h2 { font-family: 'Inter Display', 'Inter', sans-serif; font-weight: 800; font-size: 78px; line-height: 1.08;
+        letter-spacing: -0.02em; text-align: center; }
+  .sub { font-size: 54px; font-weight: 500; color: #55555F; text-align: center; line-height: 1.25; }
+  .mark { background: linear-gradient(transparent 64%, #C7D2FE 64%); padding: 0 .08em; }
+  .indigo { color: #4F46E5; }
+  .tag { display: inline-flex; align-items: center; gap: 14px; padding: 16px 32px; border-radius: 999px;
+         background: #4F46E5; color: #fff; font-weight: 800; font-size: 34px; letter-spacing: .08em; }
+  .tag.amber { background: #F59E0B; color: #1C1407; }
+  .foot { font-size: 30px; color: #7A7A85; text-align: center; }
+  .caret { display: inline-block; width: .08em; height: 1em; background: currentColor; vertical-align: -0.12em; margin-left: 4px; }
+
+  /* ---------- scene 1 ---------- */
+  .mini-phone { width: 210px; height: 380px; border-radius: 44px; border: 12px solid #16161D; background: #fff;
+                padding: 34px 18px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 66px; gap: 14px;
+                box-shadow: 0 30px 60px -20px rgba(22,22,29,.35); }
+  .mini-phone i { display: block; border-radius: 16px; }
+  .mini-phone i.wide { grid-column: span 2; }
+
+  /* ---------- chat ---------- */
+  .chat { width: 900px; background: #fff; border-radius: 48px; padding: 40px; display: flex; flex-direction: column; gap: 30px;
+          box-shadow: 0 30px 80px -30px rgba(22,22,29,.25); }
+  .chat-top { display: flex; align-items: center; gap: 14px; font-size: 30px; color: #8A8A94; font-weight: 600; }
+  .chat-top span { width: 16px; height: 16px; border-radius: 50%; background: #E4E4E7; }
+  .bubble-me { align-self: flex-end; max-width: 720px; background: #4F46E5; color: #fff; font-size: 42px; line-height: 1.3;
+               padding: 28px 36px; border-radius: 40px 40px 12px 40px; font-weight: 500; min-height: 110px; }
+  .bubble-ai { align-self: flex-start; background: #F1F0EC; border-radius: 40px 40px 40px 12px; padding: 30px;
+               display: flex; flex-direction: column; gap: 22px; }
+  .bubble-ai .who { font-size: 30px; font-weight: 700; color: #4F46E5; letter-spacing: .04em; }
+  .bubble-ai .txt { font-size: 40px; font-weight: 500; }
+
+  /* ---------- widgets (sized in em: set font-size on the widget) ---------- */
+  .w { border-radius: 2.2em; overflow: hidden; box-shadow: 0 .6em 1.4em -0.6em rgba(22,22,29,.35); }
+  .w-meet { width: 21em; height: 10em; background: #fff; padding: 1.3em 1.4em; display: flex; justify-content: space-between; }
+  .w-meet .l { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+  .w-meet .k { font-size: .62em; font-weight: 800; letter-spacing: .12em; color: #4F46E5; }
+  .w-meet .t { font-size: 1.32em; font-weight: 800; line-height: 1.12; letter-spacing: -0.01em; }
+  .w-meet .m { font-size: .8em; color: #6B6B75; font-weight: 600; }
+  .w-meet .ppl { display: flex; }
+  .w-meet .ppl b { width: 1.5em; height: 1.5em; border-radius: 50%; border: .14em solid #fff; margin-right: -.4em; display: block; }
+  .w-meet .r { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; }
+  .w-meet .time { font-size: 2em; font-weight: 800; letter-spacing: -0.03em; font-family: 'Inter Display', 'Inter', sans-serif; }
+  .w-meet .join { background: #16A34A; color: #fff; font-weight: 800; font-size: .9em; padding: .55em 1.25em; border-radius: 999px; }
+
+  .w-pickle { width: 10em; height: 10em; background: #121212; color: #fff; padding: .9em 1em; display: flex; flex-direction: column;
+              justify-content: space-between; border: .25em solid #2A2A2A; }
+  .w-pickle .k { font-size: .55em; font-weight: 800; letter-spacing: .14em; color: #FBBF24; text-align: center; }
+  .w-pickle .score { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 2.35em; color: #FF7A1A; text-align: center;
+                     letter-spacing: -0.04em; text-shadow: 0 0 .25em rgba(255,122,26,.55); line-height: 1; }
+  .w-pickle .score s { text-decoration: none; color: #6B6B6B; }
+  .w-pickle .row { display: flex; justify-content: space-between; font-size: .55em; font-weight: 700; color: #BDBDBD; letter-spacing: .06em; }
+  .w-pickle .btns { display: flex; gap: .4em; }
+  .w-pickle .btns b { flex: 1; text-align: center; background: #2B2B2B; border-radius: .6em; padding: .35em 0; font-size: .7em; color: #fff; }
+
+  .w-orders { width: 10em; height: 10em; background: #fff; padding: 1em 1.1em; display: flex; flex-direction: column; justify-content: space-between; }
+  .w-orders .k { font-size: .55em; font-weight: 800; letter-spacing: .12em; color: #6B6B75; }
+  .w-orders .n { font-size: 2.5em; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-family: 'Inter Display', 'Inter', sans-serif; }
+  .w-orders .d { font-size: .58em; font-weight: 700; color: #15803D; }
+  .w-orders .bars { display: flex; align-items: flex-end; gap: .28em; height: 2.2em; }
+  .w-orders .bars i { flex: 1; background: #C7D2FE; border-radius: .2em .2em 0 0; display: block; }
+  .w-orders .bars i:last-child { background: #4F46E5; }
+
+  .w-weather { width: 10em; height: 10em; background: linear-gradient(160deg, #1D4ED8, #3B82F6 70%, #60A5FA); color: #fff;
+               padding: 1em 1.1em; display: flex; flex-direction: column; justify-content: space-between; }
+  .w-weather .c { font-size: .62em; font-weight: 800; letter-spacing: .02em; }
+  .w-weather .deg { font-size: 2.7em; font-weight: 700; letter-spacing: -0.05em; line-height: 1; font-family: 'Inter Display', 'Inter', sans-serif; }
+  .w-weather .deg small { font-size: .4em; vertical-align: .9em; letter-spacing: 0; margin-left: .05em; }
+  .w-weather .s { font-size: .56em; font-weight: 600; opacity: .95; }
+  .w-weather .u { font-size: .56em; font-weight: 800; background: rgba(255,255,255,.2); border-radius: .8em; padding: .35em .6em; align-self: flex-start; }
+
+  /* ---------- phone ---------- */
+  .phone { width: 500px; height: 980px; border-radius: 78px; border: 14px solid #16161D; position: relative; overflow: hidden;
+           background: linear-gradient(165deg, #C7D2FE 0%, #E9D5FF 45%, #FBCFE8 75%, #FDE68A 100%);
+           box-shadow: 0 50px 100px -40px rgba(22,22,29,.45); }
+  .island { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 140px; height: 40px; border-radius: 999px; background: #16161D; }
+  .status { height: 76px; display: flex; justify-content: space-between; align-items: center; padding: 8px 46px 0; font-weight: 700; font-size: 24px; }
+  .status .batt { width: 40px; height: 20px; border: 3px solid #16161D; border-radius: 6px; position: relative; }
+  .status .batt::after { content: ''; position: absolute; inset: 2px 8px 2px 2px; background: #16161D; border-radius: 2px; }
+  .screen { padding: 4px 26px; display: flex; flex-direction: column; gap: 20px; font-size: 20px; }
+  .screen .pair { display: flex; gap: 20px; }
+  .apps { display: grid; grid-template-columns: repeat(4, 86px); gap: 36px 25px; margin-top: 16px; }
+  .apps i { display: block; width: 86px; height: 86px; border-radius: 22px; }
+  .dock { position: absolute; left: 16px; right: 16px; bottom: 16px; height: 120px; border-radius: 50px; background: rgba(255,255,255,.45);
+          display: flex; justify-content: space-around; align-items: center; padding: 0 14px; }
+  .dock i { display: block; width: 86px; height: 86px; border-radius: 22px; }
+  .callouts { position: relative; height: 80px; width: 900px; margin-top: 34px; }
+  .callouts > div { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: 18px;
+                    font-size: 48px; font-weight: 700; }
+  .callouts .num { width: 64px; height: 64px; border-radius: 50%; background: #4F46E5; color: #fff; font-size: 34px; font-weight: 800;
+                   display: flex; align-items: center; justify-content: center; }
+
+  /* ---------- cards & rows ---------- */
+  .stack { display: flex; flex-direction: column; gap: 32px; width: 900px; }
+  .card { background: #fff; border-radius: 40px; padding: 36px 40px; display: flex; align-items: center; gap: 34px;
+          box-shadow: 0 24px 60px -30px rgba(22,22,29,.28); }
+  .num { flex: none; width: 104px; height: 104px; border-radius: 50%; background: #4F46E5; color: #fff; font-size: 54px; font-weight: 800;
+         display: flex; align-items: center; justify-content: center; font-family: 'Inter Display', 'Inter', sans-serif; }
+  .ico { flex: none; width: 104px; height: 104px; border-radius: 30px; background: #EEF2FF; font-size: 54px;
+         display: flex; align-items: center; justify-content: center; }
+  .ico.warn { background: #FEF3C7; }
+  .card .tt { font-size: 46px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
+  .card .ss { font-size: 36px; color: #5F5F69; font-weight: 500; margin-top: 8px; line-height: 1.25; }
+  .card .ss b { color: #16161D; font-weight: 700; }
+  .card.slim { padding: 30px 36px; }
+  .card.slim .tt { font-size: 44px; font-weight: 700; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; width: 900px; }
+  .tile { background: #fff; border-radius: 40px; padding: 40px 36px; box-shadow: 0 24px 60px -30px rgba(22,22,29,.28);
+          border-top: 14px solid #4F46E5; min-height: 250px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+  .tile .big { font-family: 'Inter Display', 'Inter', sans-serif; font-weight: 800; font-size: 56px; letter-spacing: -0.02em; line-height: 1.05; }
+  .tile .small { font-size: 34px; color: #5F5F69; font-weight: 600; }
+  .tile.green { border-top-color: #16A34A; }
+
+  .prompt { width: 900px; background: #16161D; color: #fff; border-radius: 40px; padding: 44px 48px; font-family: 'JetBrains Mono', monospace;
+            font-size: 42px; line-height: 1.38; min-height: 330px; box-shadow: 0 30px 80px -30px rgba(22,22,29,.45); }
+  .prompt .lbl { display: block; font-family: 'Inter', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: .12em; color: #A5B4FC; margin-bottom: 18px; }
+
+  .end-site { display: inline-block; margin-top: 10px; padding: 22px 50px; border-radius: 999px; background: #4F46E5; color: #fff;
+              font-weight: 800; font-size: 60px; letter-spacing: -0.01em; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" id="b1"></div>
+  <div class="blob" id="b2"></div>
+  <div id="progress"></div>
+  <div id="brand"><span class="dot"></span>AI UPDATE <span class="site">williamsoon.com</span></div>
+
+  <!-- 1. HOOK -->
+  <section class="scene" data-start="0" data-end="5" style="gap:44px">
+    <div data-in="0" data-a="pop"><span class="tag">NEW · 14 DEC 2026</span></div>
+    <div class="mini-phone" data-in="0.25" data-a="pop">
+      <i class="wide" style="background:#4F46E5"></i>
+      <i style="background:#121212"></i><i style="background:#3B82F6"></i>
+      <i style="background:#E4E4E7"></i><i style="background:#E4E4E7"></i>
+      <i style="background:#E4E4E7"></i><i style="background:#E4E4E7"></i>
+    </div>
+    <div class="h1" data-in="0.55">Claude can now<br>build your own<br><span class="mark indigo">iPhone widgets</span></div>
+    <div class="sub" data-in="1.5">just by asking.</div>
+    <div class="foot" data-in="2.3" data-a="fade">From the launch video "Introducing widgets on iOS"</div>
+  </section>
+
+  <!-- 2. DESCRIBE IT -->
+  <section class="scene" data-start="5" data-end="12" style="gap:40px">
+    <div class="h2" data-in="0.1">Describe it in a chat…</div>
+    <div class="chat" data-in="0.35">
+      <div class="chat-top"><span></span><span></span><span></span>&nbsp;New chat</div>
+      <div class="bubble-me"><span data-type="0.9,30" data-text="Make me a widget that shows my next meeting with a Join button."></span><span class="caret" data-caret="0.9,3.2"></span></div>
+      <div class="bubble-ai" data-in="3.5">
+        <div class="who">CLAUDE</div>
+        <div class="txt">Here's your widget:</div>
+        <div data-in="4.0" data-a="pop" style="font-size:26px">
+          <div class="w w-meet">
+            <div class="l">
+              <div class="k">NEXT MEETING</div>
+              <div class="t">Weekly sales<br>sync</div>
+              <div class="m">Zoom · 6 people</div>
+            </div>
+            <div class="r">
+              <div class="time">10:30</div>
+              <div class="join">Join</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="h2 indigo" data-in="4.9" style="font-size:70px">…Claude builds it.</div>
+  </section>
+
+  <!-- 3. EXAMPLES -->
+  <section class="scene" data-start="12" data-end="21">
+    <div class="h2" data-in="0.1" style="font-size:70px;margin-bottom:36px">Examples from the launch</div>
+    <div class="phone" data-in="0.3">
+      <div class="island"></div>
+      <div class="status"><span>9:41</span><span class="batt"></span></div>
+      <div class="screen">
+        <div data-in="0.9" data-a="pop">
+          <div class="w w-meet">
+            <div class="l">
+              <div class="k">NEXT MEETING</div>
+              <div class="t">Weekly sales<br>sync</div>
+              <div class="m">in 25 min</div>
+            </div>
+            <div class="r">
+              <div class="time">10:30</div>
+              <div class="join">Join</div>
+            </div>
+          </div>
+        </div>
+        <div class="pair">
+          <div data-in="3.6" data-a="pop">
+            <div class="w w-pickle">
+              <div class="k">PICKLEBALL</div>
+              <div class="score">07<s>:</s>05</div>
+              <div class="row"><span>SERVE ● A</span><span>GAME 2</span></div>
+              <div class="btns"><b>+A</b><b>+B</b></div>
+            </div>
+          </div>
+          <div data-in="6.0" data-a="pop">
+            <div class="w w-orders">
+              <div class="k">ORDERS TODAY</div>
+              <div class="n">128</div>
+              <div class="d">▲ 12% vs yesterday</div>
+              <div class="bars"><i style="height:40%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:82%"></i><i style="height:100%"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="apps" data-in="0.5" data-a="fade">
+          <i style="background:#FDA4AF"></i><i style="background:#93C5FD"></i><i style="background:#86EFAC"></i><i style="background:#FCD34D"></i>
+          <i style="background:#C4B5FD"></i><i style="background:#67E8F9"></i><i style="background:#FDBA74"></i><i style="background:#A5B4FC"></i>
+        </div>
+      </div>
+      <div class="dock" data-in="0.5" data-a="fade">
+        <i style="background:#34D399"></i><i style="background:#60A5FA"></i><i style="background:#F472B6"></i><i style="background:#FBBF24"></i>
+      </div>
+    </div>
+    <div class="callouts">
+      <div data-in="0.9" data-out="3.4"><span class="num">1</span>Next meeting + Join button</div>
+      <div data-in="3.6" data-out="5.8"><span class="num">2</span>Retro pickleball scoreboard</div>
+      <div data-in="6.0"><span class="num">3</span>Store orders tracker</div>
+    </div>
+  </section>
+
+  <!-- 4. HOW -->
+  <section class="scene" data-start="21" data-end="30" style="gap:48px">
+    <div class="h2" data-in="0.1">How to make one</div>
+    <div class="stack">
+      <div class="card" data-in="0.6">
+        <div class="num">1</div>
+        <div><div class="tt">Describe it in a chat</div><div class="ss">or pick a template in <b>Settings › Widgets</b></div></div>
+      </div>
+      <div class="card" data-in="2.6">
+        <div class="num">2</div>
+        <div><div class="tt">Refine the look</div><div class="ss">"Make it green. Add a Join button."</div></div>
+      </div>
+      <div class="card" data-in="4.6">
+        <div class="num">3</div>
+        <div><div class="tt">Add it to your Home Screen</div><div class="ss">Hold Home Screen › <b>Edit</b> › <b>Add Widget</b> › <b>Claude</b></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. LIVE DATA -->
+  <section class="scene" data-start="30" data-end="37" style="gap:48px">
+    <div class="h2" data-in="0.1">Live data,<br><span class="mark">updates on its own</span></div>
+    <div class="stack">
+      <div class="card" data-in="0.7">
+        <div class="ico emoji">🔗</div>
+        <div><div class="tt">1 connected app</div><div class="ss">or websites you approve</div></div>
+      </div>
+      <div class="card" data-in="2.2">
+        <div class="ico emoji">🔄</div>
+        <div><div class="tt">Refreshes every 15–60 min</div><div class="ss">even when the app is closed</div></div>
+      </div>
+      <div class="card" data-in="3.7">
+        <div class="ico emoji">🔒</div>
+        <div><div class="tt">Asks permission first</div><div class="ss">before it touches your apps or info</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. WHO -->
+  <section class="scene" data-start="37" data-end="43" style="gap:44px">
+    <div class="h2" data-in="0.1">Who gets it?</div>
+    <div data-in="0.5" data-a="pop"><span class="tag amber">BETA</span></div>
+    <div class="grid2">
+      <div class="tile" data-in="1.0"><div class="big">Pro, Max<br>&amp; Ultra</div><div class="small">paid Claude plans</div></div>
+      <div class="tile" data-in="1.6"><div class="big">iOS 26.4+</div><div class="small">iPhone · latest app</div></div>
+      <div class="tile" data-in="2.2"><div class="big">iPadOS 26.4+</div><div class="small">iPad</div></div>
+      <div class="tile green" data-in="2.8"><div class="big">Android</div><div class="small">supported too</div></div>
+    </div>
+  </section>
+
+  <!-- 7. GOOD TO KNOW -->
+  <section class="scene" data-start="43" data-end="49" style="gap:44px">
+    <div class="h2" data-in="0.1">Good to know</div>
+    <div class="stack" style="gap:26px">
+      <div class="card slim" data-in="0.6"><div class="ico warn emoji">⚡</div><div class="tt">Uses your plan's usage limits</div></div>
+      <div class="card slim" data-in="1.5"><div class="ico warn emoji">🚫</div><div class="tt">Can't share widgets (yet)</div></div>
+      <div class="card slim" data-in="2.4"><div class="ico warn emoji">🏦</div><div class="tt">Most finance &amp; health apps not supported</div></div>
+      <div class="card slim" data-in="3.3"><div class="ico warn emoji">🧪</div><div class="tt">Beta: may take a few tries</div></div>
+    </div>
+  </section>
+
+  <!-- 8. TRY IT -->
+  <section class="scene" data-start="49" data-end="54" style="gap:44px">
+    <div class="h2" data-in="0.1">Try this prompt <span class="emoji">👇</span></div>
+    <div class="prompt" data-in="0.4"><span class="lbl">PASTE INTO CLAUDE</span><span data-type="0.8,42" data-text="Make me a widget that shows today's weather in KL and tells me if I need an umbrella."></span><span class="caret" data-caret="0.8,2.9"></span></div>
+    <div data-in="3.0" data-a="pop" style="font-size:44px">
+      <div class="w w-weather">
+        <div class="c">KUALA LUMPUR</div>
+        <div class="deg">31<small>°C</small></div>
+        <div class="s"><span class="emoji">⛈️</span> Storm at 3 PM</div>
+        <div class="u"><span class="emoji">☂️</span> Bring an umbrella</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. END CARD -->
+  <section class="scene" data-start="54" data-end="58" data-last="1" style="gap:40px">
+    <div class="h1" data-in="0.1" style="font-size:92px">Which widget would<br>you build first?</div>
+    <div class="sub" data-in="0.7">Comment below <span class="emoji">👇</span> &amp; follow for<br>practical AI tips</div>
+    <div data-in="1.3" data-a="pop" style="text-align:center">
+      <div style="font-size:44px;font-weight:800;margin-bottom:6px">William Soon</div>
+      <div style="font-size:34px;color:#55555F;font-weight:600;margin-bottom:22px">HRDC-certified AI Trainer · Malaysia</div>
+      <span class="end-site">williamsoon.com</span>
+    </div>
+    <div class="foot" data-in="1.8" data-a="fade" style="font-size:26px;margin-top:10px">Sources: Anthropic launch (14 Dec 2026) · MacRumors · 9to5Mac</div>
+  </section>
+</div>
+
+<script>
+  const TOTAL = 58;
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const easeOut = x => 1 - Math.pow(1 - x, 3);
+  const backOut = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  const F = 0.35; // scene cross-fade seconds
+
+  function setTime(t) {
+    document.getElementById('progress').style.width = (clamp(t / TOTAL) * 1080) + 'px';
+    // slow drift of the background shapes
+    document.getElementById('b1').style.transform = `translate(${Math.sin(t / 6) * 60}px, ${Math.cos(t / 7) * 50}px)`;
+    document.getElementById('b2').style.transform = `translate(${Math.cos(t / 5) * 50}px, ${Math.sin(t / 8) * 60}px)`;
+
+    for (const sc of document.querySelectorAll('.scene')) {
+      const s = +sc.dataset.start, e = +sc.dataset.end, last = !!sc.dataset.last;
+      let o = 0;
+      if (t >= s && (t < e || last)) {
+        const fin = s === 0 ? 1 : clamp((t - s) / F);
+        const fout = last ? 1 : clamp((e - t) / F);
+        o = Math.min(fin, fout);
+      }
+      sc.style.opacity = o;
+      sc.style.visibility = o > 0 ? 'visible' : 'hidden';
+      if (o === 0) continue;
+      const lt = t - s;
+      const exit = last ? 0 : 1 - clamp((e - t) / F);
+      sc.style.transform = `translateY(${-40 * exit}px)`;
+
+      for (const el of sc.querySelectorAll('[data-in]')) {
+        const d = +el.dataset.in, dur = +(el.dataset.dur || 0.55), a = el.dataset.a || 'up';
+        const p = clamp((lt - d) / dur);
+        let op = easeOut(p), tr = '';
+        if (a === 'up') tr = `translateY(${(1 - easeOut(p)) * 70}px)`;
+        else if (a === 'left') tr = `translateX(${(1 - easeOut(p)) * -90}px)`;
+        else if (a === 'pop') { tr = `scale(${0.55 + 0.45 * backOut(p)})`; op = clamp(p * 2.5); }
+        if (el.dataset.out !== undefined) {
+          const q = clamp((lt - +el.dataset.out) / 0.3);
+          op *= 1 - q;
+          if (q > 0) tr += ` translateY(${-36 * easeOut(q)}px)`;
+        }
+        el.style.opacity = op;
+        el.style.transform = tr;
+      }
+      for (const el of sc.querySelectorAll('[data-type]')) {
+        const [d, cps] = el.dataset.type.split(',').map(Number);
+        const full = el.dataset.text;
+        el.textContent = full.slice(0, Math.floor(clamp((lt - d) * cps, 0, full.length)));
+      }
+      for (const el of sc.querySelectorAll('[data-caret]')) {
+        const [d, end] = el.dataset.caret.split(',').map(Number);
+        const typing = lt >= d && lt <= end;
+        el.style.opacity = typing ? 1 : (lt > end && Math.floor(lt * 2) % 2 === 0 ? 1 : 0);
+      }
+    }
+  }
+  window.setTime = setTime;
+  window.TOTAL = TOTAL;
+
+  const q = new URLSearchParams(location.search);
+  if (q.has('t')) setTime(+q.get('t'));
+  else if (!q.has('render')) {
+    const t0 = performance.now();
+    const loop = now => { setTime(((now - t0) / 1000) % TOTAL); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  } else setTime(0);
+</script>
+</body>
+</html>
