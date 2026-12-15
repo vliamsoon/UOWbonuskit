@@ -1,0 +1,53 @@
+{
+  "voice": "af_heart",
+  "speed": 1.1,
+  "lang": "en-us",
+  "gap": 0.22,
+  "lead": 0.35,
+  "tail": 0.55,
+  "scenes": [
+    { "id": "hook", "min": 4.8, "beats": [
+      { "id": "hook1", "text": "Big news! Claude can now build your own iPhone widgets... just by asking." }
+    ]},
+    { "id": "describe", "min": 6.5, "beats": [
+      { "id": "describe1", "text": "Just describe the widget you want, in a normal Claude chat..." },
+      { "id": "describe2", "text": "and Claude builds it for you.", "gap": 0.15 }
+    ]},
+    { "id": "examples", "min": 8.5, "beats": [
+      { "id": "ex1", "text": "Here are three examples from the launch." },
+      { "id": "ex2", "text": "A next meeting card, with a Join button." },
+      { "id": "ex3", "text": "A retro pickleball scoreboard." },
+      { "id": "ex4", "text": "And a tracker for your store's orders." }
+    ]},
+    { "id": "how", "min": 8.0, "beats": [
+      { "id": "how1", "text": "Making one takes three steps." },
+      { "id": "how2", "text": "One. Describe it in a chat, or pick a template in Settings." },
+      { "id": "how3", "text": "Two. Refine the look with follow-up prompts." },
+      { "id": "how4", "text": "Three. Hold your Home Screen, tap Edit, Add Widget, and choose Claude." }
+    ]},
+    { "id": "data", "min": 6.5, "beats": [
+      { "id": "data1", "text": "It can pull live data from one connected app, or websites you approve." },
+      { "id": "data2", "text": "It refreshes every fifteen to sixty minutes, even when the app is closed." },
+      { "id": "data3", "text": "And Claude asks for your permission first." }
+    ]},
+    { "id": "who", "min": 5.5, "beats": [
+      { "id": "who1", "text": "Who gets it? It's in beta for Pro, Max and Ultra plans," },
+      { "id": "who2", "text": "on iOS and iPadOS 26.4 or later,", "gap": 0.12 },
+      { "id": "who3", "text": "and on Android too.", "gap": 0.12 }
+    ]},
+    { "id": "know", "min": 5.5, "beats": [
+      { "id": "know1", "text": "A few things to know." },
+      { "id": "know2", "text": "It uses your plan's usage limits." },
+      { "id": "know3", "text": "You can't share widgets yet." },
+      { "id": "know4", "text": "Most finance and health apps aren't supported." },
+      { "id": "know5", "text": "And it's a beta, so it may take a few tries." }
+    ]},
+    { "id": "try", "min": 5.0, "beats": [
+      { "id": "try1", "text": "Try this prompt today." },
+      { "id": "try2", "text": "Make me a widget that shows today's weather in KL, and tells me if I need an umbrella." }
+    ]},
+    { "id": "end", "min": 4.5, "last": true, "beats": [
+      { "id": "end1", "text": "Which widget would you build first? Comment below, and follow for more practical AI tips." }
+    ]}
+  ]
+}

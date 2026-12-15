@@ -1,18 +1,25 @@
-# Video Guide: "Claude Now Builds Your Phone Widgets" (58-second reel)
+# Video Guide: "Claude Now Builds Your Phone Widgets" (77-second reel with voiceover and sound effects)
 
 **Launch covered:** *Introducing widgets on iOS* (Claude's official YouTube channel)
 **Video link:** https://youtu.be/Vyf_xvsn4Os
 **Announced:** 14 December 2026
-**Format:** 9:16 vertical reel, 1080×1920, 30 fps, 58 s. Captions are burned in, so it works with the sound off.
+**Format:** 9:16 vertical reel, 1080×1920, 30 fps, 77 s. It has an AI voiceover and sound effects timed to every animation, and captions are burned in, so it also works with the sound off. Audio is mixed to -16 LUFS, the usual loudness for Reels, TikTok and Shorts.
 **Made for:** Instagram Reels, TikTok, Facebook Reels, YouTube Shorts and LinkedIn
 **Files in this folder**
 
 | File | What it is |
 |---|---|
-| `claude-ios-widgets-reel.mp4` | The finished video |
+| `claude-ios-widgets-reel.mp4` | The finished video, with voiceover and sound effects |
 | `cover.png` | Thumbnail / cover frame |
-| `scenes.html` | The animated storyboard the video is rendered from. Edit text here. |
-| `render.mjs` | Script that turns `scenes.html` into the MP4 |
+| `voiceover.json` | The narration script, one line per visual beat. Edit the words here. |
+| `voiceover.py` | Makes `voiceover.wav` and `timeline.js` from the script with Kokoro, a free, open-source AI voice that runs on your own computer |
+| `voiceover.wav` | The narration track on its own (use it in CapCut if you like) |
+| `timeline.js` | When each scene and line starts, so the animation follows the voice |
+| `sfx-cues.mjs` | Reads every animation's exact start time from `scenes.html` and writes `sfx-cues.json` |
+| `sfx.py` | Generates the sound effects from code (no licensed sounds) and writes `sfx.flac` |
+| `sfx.flac` | The sound effects track on its own, lossless |
+| `scenes.html` | The animated storyboard the video is rendered from. Edit on-screen text here. |
+| `render.mjs` | Script that turns `scenes.html` + `voiceover.wav` + `sfx.flac` into the MP4 |
 
 ---
 
@@ -41,27 +48,44 @@
 
 ---
 
-## 3. Storyboard and script
+## 3. Storyboard and voiceover script
 
-Captions are the on-screen text. The voice-over column is optional. Read it aloud if you record your own voice over the video.
+The voice is Kokoro's `af_heart` (a clear, warm US English voice) at 1.1× speed. Each spoken line starts the visual it describes: a widget pops in, or a step card slides up.
 
-| # | Time | Scene (visual) | On-screen text | Optional voice-over |
+| # | Time | Scene (visual) | On-screen text | Voiceover (exact) |
 |---|---|---|---|---|
-| 1 | 0:00–0:05 | Big headline, a phone icon pops in, "NEW" tag | **NEW** · 14 Dec 2026 / "Claude can now build **your own iPhone widgets**" / "just by asking." | "Big update: Claude can now build widgets for your iPhone, just by asking." |
-| 2 | 0:05–0:12 | Chat screen: a prompt types itself, Claude replies with a widget preview | "Describe it in a chat…" / prompt: *"Make me a widget that shows my next meeting with a Join button."* / "…Claude builds it." | "You just describe the widget in a normal Claude chat, and Claude builds it for you." |
-| 3 | 0:12–0:21 | Phone Home Screen. Widgets pop in one by one | "Examples from the launch" · Next meeting + Join · Retro pickleball scoreboard · Store orders | "Anthropic's examples: a next-meeting card with a Join button, a retro pickleball scoreboard, and a store-orders tracker." |
-| 4 | 0:21–0:30 | 3 numbered step cards | **1** Describe it in a chat (or pick a template in Settings › Widgets) · **2** Refine the look with follow-up prompts · **3** Hold the Home Screen › Edit › Add Widget › Claude | "Three steps: describe it, refine it, then add it from the widget picker like any other widget." |
-| 5 | 0:30–0:37 | Icons with short lines | "Live data" · 1 connected app or websites you approve · Refreshes every 15–60 min, even when the app is closed · Claude asks permission first | "It can pull live data from one connected app or websites you approve, and it refreshes on its own." |
-| 6 | 0:37–0:43 | Big badges | "Who gets it?" · BETA · Pro, Max & Ultra · iOS 26.4+ · iPadOS 26.4+ · Android too | "It's in beta for Pro, Max and Ultra users on iOS 26.4 or later, and on Android too." |
-| 7 | 0:43–0:49 | Checklist with amber marks | "Good to know" · Counts toward your usage limits · Can't share widgets yet · Most finance & health apps not supported · Beta: may take a few tries | "A few limits: it uses your plan's usage, you can't share widgets yet, and it's still beta." |
-| 8 | 0:49–0:54 | "Try this prompt" card types itself, then a KL weather widget pops in | *"Make me a widget that shows today's weather in KL and tells me if I need an umbrella."* | "Try this prompt: a weather widget for KL that tells you when to bring an umbrella." |
-| 9 | 0:54–0:58 | End card | "Which widget would you build first?" / "Comment below & follow for practical AI tips" / William Soon · HRDC-certified AI Trainer · williamsoon.com / sources line | "Which widget would you build first? Comment below, and follow for more practical AI tips." |
+| 1 | 0:00–0:05 | Big headline, a phone icon pops in, "NEW" tag | **NEW** · 14 Dec 2026 / "Claude can now build **your own iPhone widgets**" / "just by asking." | "Big news! Claude can now build your own iPhone widgets… just by asking." |
+| 2 | 0:05–0:12 | Chat screen: the prompt types along with the voice, Claude replies with a widget preview | "Describe it in a chat…" / prompt: *"Make me a widget that shows my next meeting with a Join button."* / "…Claude builds it." | "Just describe the widget you want, in a normal Claude chat… and Claude builds it for you." |
+| 3 | 0:12–0:20 | Phone Home Screen. Each widget pops in as it is named | "Examples from the launch" · Next meeting + Join · Retro pickleball scoreboard · Store orders | "Here are three examples from the launch. A next meeting card, with a Join button. A retro pickleball scoreboard. And a tracker for your store's orders." |
+| 4 | 0:20–0:33 | 3 numbered step cards, one per line | **1** Describe it in a chat (or pick a template in Settings › Widgets) · **2** Refine the look · **3** Hold Home Screen › Edit › Add Widget › Claude | "Making one takes three steps. One. Describe it in a chat, or pick a template in Settings. Two. Refine the look with follow-up prompts. Three. Hold your Home Screen, tap Edit, Add Widget, and choose Claude." |
+| 5 | 0:33–0:43 | Icon cards, one per line | "Live data, updates on its own" · 1 connected app or websites you approve · Refreshes every 15–60 min · Asks permission first | "It can pull live data from one connected app, or websites you approve. It refreshes every fifteen to sixty minutes, even when the app is closed. And Claude asks for your permission first." |
+| 6 | 0:43–0:52 | BETA tag and 4 tiles | "Who gets it?" · BETA · Pro, Max & Ultra · iOS 26.4+ · iPadOS 26.4+ · Android | "Who gets it? It's in beta for Pro, Max and Ultra plans, on iOS and iPadOS 26.4 or later, and on Android too." |
+| 7 | 0:52–1:03 | Checklist cards, one per line | "Good to know" · Uses your plan's usage limits · Can't share widgets (yet) · Most finance & health apps not supported · Beta: may take a few tries | "A few things to know. It uses your plan's usage limits. You can't share widgets yet. Most finance and health apps aren't supported. And it's a beta, so it may take a few tries." |
+| 8 | 1:03–1:10 | The prompt types along with the voice, then a KL weather widget pops in | "Try this prompt 👇" / *"Make me a widget that shows today's weather in KL and tells me if I need an umbrella."* | "Try this prompt today. Make me a widget that shows today's weather in KL, and tells me if I need an umbrella." |
+| 9 | 1:10–1:17 | End card | "Which widget would you build first?" / "Comment below & follow for practical AI tips" / William Soon · HRDC-certified AI Trainer · williamsoon.com / sources line | "Which widget would you build first? Comment below, and follow for more practical AI tips." |
+
+### Sound effects on beat
+
+Each sound is placed on the frame where its animation starts. All sounds are generated from code (sine waves and filtered noise), so they're original and need no licence.
+
+| Sound | When it plays | Count |
+|---|---|---|
+| Low **boom** + pop | The opening frame | 1 |
+| **Whoosh** (sweeps left to right) | Each scene change | 8 |
+| **Pop** | A widget, tag or badge pops in | 8 |
+| Soft **tick**, a step higher each time | Each step card, checklist card or tile slides in | 17 |
+| **Keyboard clicks** | Each letter as the two prompts type | 119 |
+| **"Done" chime** (two notes) | "…Claude builds it." appears | 1 |
+| **End chime** (four-note arpeggio) | Your name and williamsoon.com pop in | 1 |
+
+Levels: the effects sit about 10 dB under the voice, so they're clearly heard but never cover a word. Key clicks are the quietest.
 
 ### Design rules used
 - **Safe zone:** text stays between y = 230 px and y = 1560 px, so Reels and TikTok buttons and captions don't cover it.
 - **Palette:** off-white `#F6F4EF` ground, ink `#16161D`, indigo accent `#4F46E5` (matches the UOW AI Toolkit), amber `#F59E0B` for warnings, green `#16A34A` for "Join".
 - **Type:** Inter Display (headlines, 72–96 px), Inter (body, 40–52 px), JetBrains Mono (prompts).
 - **No official logos.** The phone and widgets are original drawings, so it reads as an independent explainer, not an Anthropic ad.
+- **Voice sync:** every element tied to a spoken line appears as that line starts (see `data-beat` in `scenes.html`).
 - **Motion:** each element slides up and fades in over 0.5 s. Scenes cross-fade over 0.4 s. A progress bar runs at the top.
 
 ---
@@ -91,10 +115,18 @@ Which widget would you build first? Comment below 👇
 
 ## 5. How to change the video and render it again
 
-1. Edit the text inside `scenes.html`. Each scene is a `<section class="scene" data-start=… data-end=…>`.
-2. Preview it in a browser: open `scenes.html?t=12` to freeze it at 12 s, or open it with no `?t=` to play it.
-3. Render it: `node render.mjs` writes the frames and `claude-ios-widgets-reel.mp4` (needs Node, Playwright and ffmpeg).
-4. Add music in Instagram, TikTok or CapCut using their licensed sound library. The MP4 has a silent audio track on purpose.
+**Change the words spoken:** edit `voiceover.json`, then run the voice and the video again.
+1. One-time setup: `pip install kokoro-onnx soundfile`, then download `kokoro-v1.0.onnx` and `voices-v1.0.bin` from https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 into a folder.
+2. `python voiceover.py --models <that folder>` writes `voiceover.wav` and `timeline.js`. Scenes stretch or shrink to fit the new lines.
+   - Other voices: `--voice am_michael` (US male), `--voice bf_emma` (UK female), `--voice bm_george` (UK male). Speed: `--speed 1.0` (slower) to `1.2` (faster).
+3. `node sfx-cues.mjs`, then `python sfx.py` moves the sound effects to the new timing (`python sfx.py --level -3` makes every effect 3 dB quieter, `--level 3` louder).
+4. `node render.mjs` renders the MP4 with the new voice and effects (needs Node, Playwright and ffmpeg).
+
+**Use your own voice instead:** record each line from the table above, save the recording as `voiceover.wav`, keep `timeline.js` as it is, and render. Or drop the MP4 into CapCut, mute it, and record over it.
+
+**Change on-screen text:** edit `scenes.html`. Preview it in a browser: `scenes.html?t=12` freezes it at 12 s, and no `?t=` plays it.
+
+**No effects?** Delete `sfx.flac` before rendering. **Music:** add a quiet background track in Instagram, TikTok or CapCut from their licensed library, at about 10–15% volume under the voice.
 
 ## 6. Sources
 
