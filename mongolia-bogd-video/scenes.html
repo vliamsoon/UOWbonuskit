@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080">
+<title>11岁男童坐上法座：第十世哲布尊丹巴（reel storyboard）</title>
+<!--
+  1080x1920 vertical reel, every frame a pure function of time t: window.setTime(t).
+  Timing comes from timeline.js (written by voiceover_zh.py): scenes, beats and subtitles follow the voice.
+  Element timing: data-beat="<beat id>" [data-boff=seconds] (else data-in, seconds after its scene starts),
+  optional data-out / data-out-beat, data-a = up | pop | left | fade.
+  Photos: <div class="photo" data-kb="x0 y0 s0 x1 y1 s1"> = slow pan/zoom (Ken Burns) across the scene.
+  Sound effects (sfx-cues.mjs): pops on data-a="pop", ticks on .card, a whoosh per scene;
+  data-sfx="impact|ding|chime|none" overrides an element's sound.
+  Open with ?t=12 to freeze at 12 s, with no query to play.
+-->
+<script src="timeline.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0D0A08; }
+  body { font-family: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+  .zh { font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+  .emoji { font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+
+  #progress { position: absolute; left: 0; top: 0; height: 12px; width: 0; background: #FFC21A; z-index: 20; }
+  #brand { position: absolute; top: 236px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 0;
+           border-radius: 999px; overflow: hidden; font-weight: 800; font-size: 30px; white-space: nowrap;
+           box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  #brand .a { background: #D32F2F; padding: 12px 24px; font-family: 'Noto Sans SC', sans-serif; letter-spacing: .08em; }
+  #brand .b { background: rgba(0,0,0,.72); padding: 12px 24px; color: #FFD45C; font-weight: 700; }
+
+  .scene { position: absolute; inset: 0; visibility: hidden; }
+  .photo { position: absolute; inset: 0; overflow: hidden; }
+  .photo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+  .shade { position: absolute; inset: 0;
+           background: linear-gradient(180deg, rgba(13,10,8,.88) 0%, rgba(13,10,8,.35) 22%, rgba(13,10,8,.25) 45%, rgba(13,10,8,.82) 66%, rgba(13,10,8,.97) 80%); }
+  .shade.red { background: linear-gradient(180deg, rgba(40,4,4,.9) 0%, rgba(60,6,6,.62) 30%, rgba(30,4,4,.78) 60%, rgba(13,10,8,.97) 80%); }
+  .shade.deep { background: linear-gradient(180deg, rgba(13,10,8,.92) 0%, rgba(13,10,8,.6) 30%, rgba(13,10,8,.7) 60%, rgba(13,10,8,.97) 80%); }
+  .credit { position: absolute; right: 40px; top: 1262px; font-size: 21px; color: rgba(255,255,255,.62); text-align: right; max-width: 900px;
+            font-family: 'Inter', 'Noto Sans SC', sans-serif; }
+  .content { position: absolute; left: 70px; right: 70px; top: 330px; height: 920px; display: flex; flex-direction: column;
+             justify-content: center; align-items: center; gap: 30px; text-align: center; }
+  [data-in], [data-beat] { opacity: 0; will-change: transform, opacity; }
+
+  .tag { display: inline-block; padding: 14px 30px; border-radius: 14px; background: #D32F2F; font-weight: 900; font-size: 40px; letter-spacing: .06em; }
+  .tag.gold { background: #FFC21A; color: #1A1206; }
+  .tag.line { background: rgba(0,0,0,.55); border: 4px solid #FF5A4F; color: #FFDAD6; }
+  .mega { font-family: 'Inter', sans-serif; font-weight: 900; line-height: .9; letter-spacing: -0.04em; color: #FFC21A;
+          text-shadow: 0 12px 40px rgba(0,0,0,.6); }
+  .mega small { font-family: 'Noto Sans SC', sans-serif; font-size: .42em; letter-spacing: 0; margin-left: .06em; }
+  .big { font-weight: 900; font-size: 112px; line-height: 1.08; text-shadow: 0 10px 34px rgba(0,0,0,.7); }
+  .mid { font-weight: 800; font-size: 60px; line-height: 1.2; text-shadow: 0 6px 24px rgba(0,0,0,.7); }
+  .gold { color: #FFC21A; }
+  .red { color: #FF6B5E; }
+  .card { background: rgba(14,10,8,.78); border: 2px solid rgba(255,194,26,.35); border-radius: 30px; padding: 30px 38px;
+          box-shadow: 0 24px 60px rgba(0,0,0,.45); backdrop-filter: blur(6px); }
+  .chips { display: flex; flex-direction: column; gap: 18px; align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 14px; font-size: 46px; font-weight: 800; padding: 16px 30px; border-radius: 22px;
+          background: rgba(14,10,8,.78); border: 2px solid rgba(255,255,255,.18); }
+  .chip.small { font-size: 36px; font-weight: 700; }
+  .note { font-size: 30px; color: rgba(255,255,255,.7); font-weight: 600; }
+  .src { font-size: 26px; color: rgba(255,255,255,.6); font-weight: 600; }
+
+  .title-card { padding: 40px 46px; width: 940px; }
+  .title-card .k { font-size: 40px; font-weight: 800; color: #FFDF8A; letter-spacing: .1em; }
+  .title-card .n { font-size: 116px; font-weight: 900; color: #FFC21A; line-height: 1.1; letter-spacing: .02em; }
+  .title-card .e { font-family: 'Inter', sans-serif; font-size: 38px; font-weight: 600; color: rgba(255,255,255,.8); margin-top: 4px; }
+  .facts { display: flex; gap: 18px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
+  .facts span { font-size: 34px; font-weight: 700; background: rgba(255,194,26,.14); border: 2px solid rgba(255,194,26,.4); border-radius: 16px; padding: 10px 20px; }
+
+  .portrait { width: 600px; height: 400px; border-radius: 26px; overflow: hidden; border: 4px solid rgba(255,194,26,.7);
+              box-shadow: 0 24px 60px rgba(0,0,0,.55); position: relative; flex: none; }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; }
+  .portrait .lbl { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px; font-size: 26px; font-weight: 700;
+                   background: linear-gradient(0deg, rgba(0,0,0,.85), rgba(0,0,0,0)); text-align: left; }
+  .portrait.wide { width: 940px; height: 420px; }
+  .portrait.wide .photo img { object-position: 50% 62%; }
+  .stack { display: grid; width: 100%; justify-items: center; align-items: end; }
+  .stack > * { grid-area: 1 / 1; }
+  .tl { width: 940px; display: flex; flex-direction: column; gap: 0; align-items: stretch; }
+  .tl .row { display: flex; align-items: center; gap: 28px; text-align: left; padding: 26px 34px; }
+  .tl .yr { font-family: 'Inter', sans-serif; font-weight: 900; font-size: 74px; color: #FFC21A; letter-spacing: -0.02em; min-width: 360px; }
+  .tl .tx { font-size: 40px; font-weight: 800; line-height: 1.25; }
+  .tl .tx small { display: block; font-size: 30px; font-weight: 600; color: rgba(255,255,255,.72); }
+  .tl .arrow { align-self: center; font-size: 60px; color: #FFC21A; line-height: 1; }
+
+  .quote { width: 940px; text-align: left; border-left: 14px solid #FF5A4F; }
+  .quote .who { font-size: 34px; font-weight: 800; color: #FFB4AC; letter-spacing: .04em; }
+  .quote .q { font-size: 56px; font-weight: 900; line-height: 1.3; margin: 14px 0 10px; }
+  .zero { font-family: 'Inter', sans-serif; font-weight: 900; font-size: 300px; line-height: .9; color: #FF5A4F; text-shadow: 0 16px 50px rgba(0,0,0,.6); }
+
+  .bar { display: flex; gap: 10px; width: 900px; height: 86px; }
+  .bar i { flex: 1; border-radius: 12px; background: #D32F2F; display: block; }
+  .bar i.off { background: rgba(255,255,255,.22); }
+
+  .vs { display: flex; gap: 24px; width: 940px; }
+  .vs .card { flex: 1; text-align: left; padding: 30px 30px; }
+  .vs .h { font-size: 34px; font-weight: 800; letter-spacing: .04em; }
+  .vs .b { font-size: 50px; font-weight: 900; line-height: 1.2; margin-top: 10px; }
+  .vs .s { font-size: 28px; font-weight: 600; color: rgba(255,255,255,.7); margin-top: 10px; }
+
+  /* subtitles */
+  #cap { position: absolute; left: 50%; top: 1350px; transform: translateX(-50%); z-index: 15; width: 980px; text-align: center; }
+  #cap span.box { display: inline-block; max-width: 980px; padding: 18px 30px; border-radius: 22px; background: rgba(0,0,0,.62);
+                  font-family: 'Noto Sans SC', sans-serif; font-weight: 900; font-size: 62px; line-height: 1.25; color: #fff;
+                  text-shadow: 0 3px 0 #000, 0 0 18px rgba(0,0,0,.6); }
+  #cap .hl { color: #FFC21A; }
+</style>
+</head>
+<body>
+<div id="stage" class="zh">
+  <div id="progress"></div>
+  <div id="brand"><span class="a">国际时事</span><span class="b">williamsoon.com</span></div>
+
+  <!-- 1. HOOK -->
+  <section class="scene" data-id="hook" data-start="0" data-end="4">
+    <div class="photo" data-kb="0 0 1.18 -2 -3 1.30"><img src="photos/gandan.jpg" alt="" style="object-position:44% 50%"></div>
+    <div class="shade deep"></div>
+    <div class="content">
+      <div data-in="0.05" data-a="pop" data-sfx="none"><span class="tag">蒙古 · 突发</span></div>
+      <div class="mega" data-in="0.25" data-a="pop" data-sfx="impact" style="font-size:300px">11<small>岁</small></div>
+      <div class="big" data-in="0.6">坐上<span class="gold">法座</span></div>
+      <div data-beat="hook1" data-boff="2.0" data-a="pop"><span class="tag line">北京即刻表态</span></div>
+    </div>
+    <div class="credit" data-in="0.3" data-a="fade" data-credit="gandan"></div>
+  </section>
+
+  <!-- 2. WHAT -->
+  <section class="scene" data-id="what" data-start="4" data-end="13">
+    <div class="photo" data-kb="0 -7 1.16 0 -9 1.22"><img src="photos/gandan.jpg" alt="" style="object-position:44% 50%"></div>
+    <div class="shade"></div>
+    <div class="content" style="justify-content:flex-end">
+      <div class="stack">
+      <div class="chips" data-in="0" data-a="fade" data-sfx="none" data-out-beat="what2" data-ooff="0.6">
+        <div class="chip card" data-beat="what1"><span class="emoji">📅</span>2026年12月29日</div>
+        <div class="chip card" data-beat="what1" data-boff="0.9"><span class="emoji">📍</span>乌兰巴托 · 甘丹寺</div>
+      </div>
+      <div class="card title-card" data-beat="what2" data-boff="0.9">
+        <div class="k">第十世</div>
+        <div class="n">哲布尊丹巴</div>
+        <div class="e">Jebtsundamba Khutuktu · Bogd Gegeen</div>
+        <div class="facts"><span>2015.5.4 美国出世</span><span>蒙古佛教最高领袖</span></div>
+      </div>
+      </div>
+    </div>
+    <div class="credit" data-in="0.3" data-a="fade" data-credit="gandan"></div>
+  </section>
+
+  <!-- 3. DATE -->
+  <section class="scene" data-id="date" data-start="13" data-end="18">
+    <div class="photo" data-kb="0 0 1.10 0 0 1.18"><img src="photos/bogd_khan.jpg" alt="" style="filter:blur(18px) brightness(.7)"></div>
+    <div class="shade deep"></div>
+    <div class="content" style="gap:24px">
+      <div class="portrait" data-beat="date1" data-boff="0.2" data-a="pop" data-sfx="none"><img src="photos/bogd_khan.jpg" alt=""><div class="lbl">第八世哲布尊丹巴 · 博克多汗</div></div>
+      <div class="tl">
+        <div class="row card" data-beat="date1" data-boff="0.9">
+          <div class="yr">1911.12.29</div>
+          <div class="tx">蒙古脱离清朝独立<small>第八世登基为“博克多汗”</small></div>
+        </div>
+        <div class="arrow" data-beat="date1" data-boff="1.6" data-a="fade" style="font-size:44px">▼</div>
+        <div class="row card" data-beat="date1" data-boff="2.2">
+          <div class="yr">2026.12.29</div>
+          <div class="tx">第十世坐床<small>同一天</small></div>
+        </div>
+      </div>
+      <div data-beat="date1" data-boff="3.6" data-a="pop" data-sfx="impact"><span class="tag gold" style="font-size:56px">115 周年</span></div>
+    </div>
+    <div class="credit" data-in="0.3" data-a="fade" data-credit="bogd_khan"></div>
+  </section>
+
+  <!-- 4. DALAI LAMA -->
+  <section class="scene" data-id="dalai" data-start="18" data-end="24">
+    <div class="photo" data-kb="0 -8 1.18 0 -11 1.24"><img src="photos/dalai_lama.jpg" alt=""></div>
+    <div class="shade"></div>
+    <div class="content" style="justify-content:flex-end;gap:18px">
+      <div data-beat="dalai1" data-a="pop"><span class="tag gold">达赖喇嘛亲自认证</span></div>
+      <div class="chips">
+        <div class="chip card" data-beat="dalai1" data-boff="2.2">2023年3月8日 · 印度达兰萨拉</div>
+        <div class="chip card" data-beat="dalai1" data-boff="3.0">首次公开 · 当时<span class="gold">还不到8岁</span></div>
+      </div>
+    </div>
+    <div class="credit" data-in="0.3" data-a="fade" data-credit="dalai_lama"></div>
+  </section>
+
+  <!-- 5. BEIJING REACTS -->
+  <section class="scene" data-id="react" data-start="24" data-end="31">
+    <div class="photo" data-kb="-2 0 1.25 2 0 1.32"><img src="photos/gandan.jpg" alt="" style="object-position:84% 50%;filter:grayscale(.6)"></div>
+    <div class="shade red"></div>
+    <div class="content">
+      <div class="card quote" data-beat="react1" data-out-beat="react2" data-ooff="-0.25">
+        <div class="who">中国外交部发言人 毛宁</div>
+        <div class="q">“敦促蒙方……坚决抵制外部势力、特别是<span class="red">达赖集团</span>的干预”</div>
+        <div class="src">据美联社、法新社报道（意译）</div>
+      </div>
+      <div data-beat="react2" data-boff="0.9" data-a="pop" data-sfx="impact" style="margin-top:-380px">
+        <div class="zero">0</div>
+        <div class="mid">蒙古政府官员出席</div>
+        <div class="src" style="margin-top:12px">来源：美联社</div>
+      </div>
+    </div>
+    <div class="credit" data-in="0.3" data-a="fade" data-credit="gandan"></div>
+  </section>
+
+  <!-- 6. WHY SO CAREFUL -->
+  <section class="scene" data-id="why" data-start="33" data-end="42">
+    <div class="photo" data-kb="0 0 1.15 0 0 1.25"><img src="photos/coal_trucks.jpg" alt="" style="filter:blur(20px) brightness(.6)"></div>
+    <div class="shade deep"></div>
+    <div class="content" style="justify-content:flex-start;gap:26px">
+      <div class="portrait wide" data-beat="why1" data-boff="0.2" data-a="pop" data-sfx="none">
+        <div class="photo" data-kb="-6 0 1.18 6 0 1.18"><img src="photos/coal_trucks.jpg" alt=""></div>
+        <div class="lbl">蒙古运煤卡车，开往中国边境</div>
+      </div>
+      <div class="stack" style="align-items:start">
+        <div class="card" data-beat="why1" data-boff="1.4" data-out-beat="why2" data-ooff="-0.2" style="width:940px">
+          <div class="tag" style="font-size:34px">2016年11月</div>
+          <div class="mid" style="margin-top:18px">达赖访问蒙古后</div>
+          <div class="mid gold">中国对煤炭、铜矿车<br>加收过境费</div>
+          <div class="note" style="margin-top:12px">北京未证实两者有关 · 来源：路透社</div>
+        </div>
+        <div data-beat="why2" data-a="pop" data-sfx="impact" style="display:flex;flex-direction:column;align-items:center;gap:18px">
+          <div class="mega" style="font-size:200px">90%<small>+</small></div>
+          <div class="mid">蒙古出口 → 中国</div>
+          <div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i></div>
+          <div class="src">2026年数据，蒙古国家统计局（经媒体报道）</div>
+        </div>
+      </div>
+    </div>
+    <div class="credit" data-in="0.3" data-a="fade" data-credit="coal_trucks"></div>
+  </section>
+
+  <!-- 7. THE STAKES -->
+  <section class="scene" data-id="stakes" data-start="40" data-end="48">
+    <div class="photo" data-kb="0 -2 1.30 2 2 1.20"><img src="photos/dalai_lama.jpg" alt="" style="object-position:50% 25%;filter:grayscale(.3)"></div>
+    <div class="shade deep"></div>
+    <div class="content">
+      <div class="big" data-beat="stakes1" data-boff="1.0" style="font-size:96px">下一世达赖<br><span class="gold">谁来认？</span></div>
+      <div class="vs">
+        <div class="card" data-beat="stakes2" style="border-color:rgba(255,90,79,.6)">
+          <div class="h red">北京</div><div class="b">金瓶掣签<br>中央批准</div><div class="s">1793年乾隆定下的制度</div>
+        </div>
+        <div class="card" data-beat="stakes2" data-boff="0.6">
+          <div class="h gold">达赖喇嘛 · 2025年声明</div><div class="b">甘丹颇章<br>基金会认定</div><div class="s">唯一有权认定转世</div>
+        </div>
+      </div>
+      <div class="chip card small" data-beat="stakes2" data-boff="1.8">第十世哲布尊丹巴：将来<span class="gold">可能有份参与</span>（外媒分析）</div>
+    </div>
+    <div class="credit" data-in="0.3" data-a="fade" data-credit="dalai_lama"></div>
+  </section>
+
+  <!-- 8. END -->
+  <section class="scene" data-id="end" data-start="48" data-end="55" data-last="1">
+    <div class="photo" data-kb="0 2 1.10 0 -2 1.20"><img src="photos/gandan.jpg" alt="" style="object-position:44% 50%"></div>
+    <div class="shade deep"></div>
+    <div class="content">
+      <div class="big" data-beat="end1" data-boff="0.1" style="font-size:120px">一个法座</div>
+      <div class="big gold" data-beat="end1" data-boff="0.8" style="font-size:96px">牵动整个亚洲</div>
+      <div data-beat="end1" data-boff="1.9" data-a="pop" data-sfx="chime"><span class="tag">你怎么看？留言讲一下 <span class="emoji">👇</span></span></div>
+      <div class="src" data-beat="end1" data-boff="2.4" data-a="fade" style="margin-top:20px;line-height:1.5">资料来源：美联社 · 法新社 · RTÉ · 西藏之声 · 路透社（2016）<br>图片：Wikimedia Commons（作者与授权见画面）</div>
+    </div>
+    <div class="credit" data-in="0.3" data-a="fade" data-credit="gandan"></div>
+  </section>
+
+  <div id="cap"><span class="box"></span></div>
+</div>
+
+<script src="credits.js"></script>
+<script>
+  let TOTAL = 55;
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const easeOut = x => 1 - Math.pow(1 - x, 3);
+  const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const backOut = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  const F = 0.3;
+  const TL = window.TIMELINE;
+  const HL = /(\d[\d.,]*\s*(?:%\+?|岁|年|月|号|周年|世)?|九成以上|哲布尊丹巴|达赖喇嘛|达赖集团|金瓶掣签|北京|一个都没来|有份参与)/g;
+
+  // photo credits (credits.js, from the Commons file pages)
+  for (const el of document.querySelectorAll('[data-credit]')) {
+    const c = (window.CREDITS || {})[el.dataset.credit];
+    el.textContent = c ? `图：${c.note} · ${c.author} · ${c.license} · Wikimedia Commons` : '';
+  }
+  // timing from timeline.js
+  if (TL) {
+    TOTAL = TL.total;
+    for (const sc of document.querySelectorAll('.scene')) {
+      const s = TL.scenes[sc.dataset.id];
+      if (s) { sc.dataset.start = s.start; sc.dataset.end = s.end; }
+    }
+    for (const el of document.querySelectorAll('[data-beat]')) {
+      const b = TL.beats[el.dataset.beat];
+      if (b) el.dataset.in = (b.at + +(el.dataset.boff || 0)).toFixed(3);
+    }
+    for (const el of document.querySelectorAll('[data-out-beat]')) {
+      const b = TL.beats[el.dataset.outBeat];
+      if (b) el.dataset.out = (b.at + +(el.dataset.ooff || 0)).toFixed(3);
+    }
+  }
+  const capBox = document.querySelector('#cap .box');
+  let capShown = null;
+
+  function setTime(t) {
+    document.getElementById('progress').style.width = (clamp(t / TOTAL) * 1080) + 'px';
+    for (const sc of document.querySelectorAll('.scene')) {
+      const s = +sc.dataset.start, e = +sc.dataset.end, last = !!sc.dataset.last;
+      let o = 0;
+      if (t >= s && (t < e || last)) o = Math.min(s === 0 ? 1 : clamp((t - s) / F), last ? 1 : clamp((e - t) / F));
+      sc.style.opacity = o;
+      sc.style.visibility = o > 0 ? 'visible' : 'hidden';
+      if (o === 0) continue;
+      const lt = t - s, p = clamp(lt / Math.max(0.1, e - s));
+      for (const ph of sc.querySelectorAll('.photo')) {
+        const [x0, y0, s0, x1, y1, s1] = ph.dataset.kb.split(/\s+/).map(Number), k = easeInOut(p);
+        ph.firstElementChild.style.transform = `translate(${x0 + (x1 - x0) * k}%, ${y0 + (y1 - y0) * k}%) scale(${s0 + (s1 - s0) * k})`;
+      }
+      for (const el of sc.querySelectorAll('[data-in]')) {
+        const d = +el.dataset.in, dur = +(el.dataset.dur || 0.45), a = el.dataset.a || 'up';
+        const q = clamp((lt - d) / dur);
+        let op = easeOut(q), tr = '';
+        if (a === 'up') tr = `translateY(${(1 - easeOut(q)) * 60}px)`;
+        else if (a === 'left') tr = `translateX(${(1 - easeOut(q)) * -90}px)`;
+        else if (a === 'pop') { tr = `scale(${0.5 + 0.5 * backOut(q)})`; op = clamp(q * 2.5); }
+        if (el.dataset.out !== undefined) {
+          const r = clamp((lt - +el.dataset.out) / 0.28);
+          op *= 1 - r;
+          if (r > 0) tr += ` translateY(${-40 * easeOut(r)}px) scale(${1 - 0.06 * r})`;
+        }
+        el.style.opacity = op;
+        el.style.transform = tr;
+      }
+    }
+    // subtitles
+    const cap = TL ? TL.captions.find(c => t >= c.t0 && t < c.t1) : null;
+    if (cap !== capShown) {
+      capShown = cap;
+      capBox.innerHTML = cap ? cap.text.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m]).replace(HL, '<span class="hl">$1</span>') : '';
+      // one line if it fits at >= 50 px, else two balanced lines
+      capBox.style.transform = 'none';
+      let fs = 62; capBox.style.fontSize = fs + 'px';
+      while (capBox.getBoundingClientRect().height > fs * 1.6 + 36 && fs > 50) capBox.style.fontSize = (fs -= 2) + 'px';
+      capBox.style.textWrap = capBox.getBoundingClientRect().height > fs * 1.6 + 36 ? 'balance' : 'nowrap';
+    }
+    const cq = cap ? clamp((t - cap.t0) / 0.14) : 0;
+    capBox.style.opacity = cap ? cq : 0;
+    capBox.style.transform = `scale(${0.94 + 0.06 * easeOut(cq)})`;
+  }
+  window.setTime = setTime;
+  window.TOTAL = TOTAL;
+
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('t')) setTime(+qs.get('t'));
+  else if (!qs.has('render')) {
+    const t0 = performance.now();
+    const loop = now => { setTime(((now - t0) / 1000) % TOTAL); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  } else setTime(0);
+</script>
+</body>
+</html>
